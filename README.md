@@ -1,22 +1,45 @@
-t
+
 
 ## Project info
 
+# 🚀 Personal Portfolio Website
 
+A modern, responsive, and beautifully animated personal portfolio built using **Vite + React + TypeScript + Tailwind CSS + shadcn/ui + Framer Motion**.  
+This portfolio highlights my skills, projects, experience, and provides a clean interface for recruiters and clients to connect with me.
 
-## How can I edit this code?
+---
 
-There are several ways of editing your application.
+## 🌟 Features
 
+- ⚡ **Fast & optimized** using Vite
+- 🎨 **Modern UI** with Tailwind CSS + shadcn/ui components
+- 🌀 **Smooth animations** with Framer Motion
+- 📱 Fully **responsive** for all devices
+- 🌙 Light/Dark mode support (optional)
+- 🗂 Clean folder structure using TypeScript
+- 🔗 Social media + CV download links
+- 🖼 Hero section with profile image
+- 💼 Projects section with hover animations
 
+---
 
+## 🛠️ Tech Stack
 
+| Category | Technology |
+|---------|------------|
+| Frontend Framework | React + TypeScript |
+| Bundler | Vite |
+| Styling | Tailwind CSS |
+| UI Components | shadcn/ui |
+| Animations | Framer Motion |
+| Icons | lucide-react |
+| Package Manager | bun / npm / yarn |
 
+---
 
 **Use your preferred IDE**
 
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+The only requirement is having Node.js & npm installed -
 
 Follow these steps:
 
@@ -47,25 +70,5 @@ npm run dev
 - Select the "Codespaces" tab.
 - Click on "New codespace" to launch a new Codespace environment.
 - Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-
-
-?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
 
 Re
