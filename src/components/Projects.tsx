@@ -8,6 +8,26 @@ const Projects = () => {
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   const projects = [
+
+     {
+      title: "Wanderland AI - Voice Tourist Guide",
+      description:
+        "Wanderland AI is a modern voice interface that allows tourists to plan trips, ask regarding local customs, and get travel advice using natural human conversation.Unlike traditional chatbots, this uses Gemini 2.5 Flash Native Audio (via WebSocket) for ultra-low latency, interruptible, and emotionally expressive voice interactions.",
+      tech: ["React", "Tailwind CSS", "Vite", "Gemnini 2.5 API"],
+      gradient:  "from-fuchsia-500 to-pink-700",
+      Github: "https://github.com/Zayn-Qureshi/Wanderlandt-Voice-Agent",
+      Demo: "https://wanderlandt-voice-agent.vercel.app/",
+    },
+
+     {
+      title: "🧘‍♂️ ZEN Personal AI Knowledge Assistant",
+      description:
+        "ZEN Assistant is an AI-powered understanding tool that allows users to upload documents and ask natural-language questions about them.Built with Vite + React + TypeScript, optimized for speed, and designed for simplicity.",
+      tech: ["React + TypeScript", " RAG Pipeline", "Vite", "VS Code"],
+      gradient: "from-lime-400 to-green-600",
+      Github: "https://github.com/Zayn-Qureshi/Zen-Assistant",
+      Demo: "https://zen-assistant.vercel.app/",
+    },
     {
       title: "TechBlog",
       description:
@@ -17,15 +37,16 @@ const Projects = () => {
       Github: "https://github.com/Zayn-Qureshi/TechBlog",
       Demo: "https://techblog-by-zain.netlify.app/",
     },
-    {
-      title: "School Management System",
-      description:
-        "A modular, static web app built with HTML, CSS, and JavaScript. Features role-based dashboards and simple client-side authentication using hardcoded demo credentials.",
-      tech: ["HTML5", "CSS3", "JavaScript", "Github Pages"],
-      gradient: "from-purple-500 to-pink-500",
-      Github: "https://github.com/Zayn-Qureshi/School_management",
-      Demo: "https://zayn-qureshi.github.io/School_management/",
-    },
+    
+    // {
+    //   title: "School Management System",
+    //   description:
+    //     "A modular, static web app built with HTML, CSS, and JavaScript. Features role-based dashboards and simple client-side authentication using hardcoded demo credentials.",
+    //   tech: ["HTML5", "CSS3", "JavaScript", "Github Pages"],
+    //   gradient: "from-purple-500 to-pink-500",
+    //   Github: "https://github.com/Zayn-Qureshi/School_management",
+    //   Demo: "https://zayn-qureshi.github.io/School_management/",
+    // },
     {
       title: "NewsDigest — AI Article Summarizer",
       description:

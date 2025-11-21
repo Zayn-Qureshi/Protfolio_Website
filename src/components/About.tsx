@@ -58,7 +58,7 @@ const About = () => {
                 className="bg-accent hover:bg-accent/90 text-accent-foreground hover-glow mt-6"
                 onClick={() => {
                   // In a real scenario, link to actual CV
-                  window.open("#", "_blank");
+                  window.open("/cv (3).pdf", "_blank");
                 }}
               >
                 <Download className="mr-2 w-5 h-5" />
