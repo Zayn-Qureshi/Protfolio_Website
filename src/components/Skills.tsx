@@ -7,7 +7,7 @@ import {
   Database,
   Workflow,
   Palette,
-  Cloud,
+  Award,
 } from "lucide-react";
 
 const Skills = () => {
@@ -18,32 +18,38 @@ const Skills = () => {
     {
       icon: Code2,
       title: "Programming",
-      skills: ["Python", "Java", "PHP", "JavaScript", "React", "Model Deployment"],
+      skills: ["Python", "Java", "PHP", "JavaScript", "React", "TypeScript"],
+      color: "from-blue-500 to-cyan-500",
     },
     {
       icon: Brain,
       title: "AI/ML & Vision",
-      skills: ["Deep Learning", "Data Science", "YOLO", "OpenCV", "Model Training", "T5 Models"],
+      skills: ["Deep Learning", "Data Science", "YOLO", "OpenCV", "T5 Models", "RAG Pipeline"],
+      color: "from-purple-500 to-pink-500",
     },
     {
       icon: Database,
       title: "Web & Database",
-      skills: ["HTML5/CSS3", "MySQL", "Full-Stack", ],
+      skills: ["HTML5/CSS3", "Tailwind CSS", "MySQL", "Full-Stack", "REST APIs"],
+      color: "from-green-500 to-emerald-500",
     },
     {
       icon: Workflow,
       title: "Tools & Platforms",
-      skills: ["PyCharm", " huggingface", "Git/GitHub", "VS Code"],
+      skills: ["PyCharm", "HuggingFace", "Git/GitHub", "VS Code", "Vite", "Vercel"],
+      color: "from-orange-500 to-red-500",
     },
     {
       icon: Palette,
       title: "Methodologies",
-      skills: ["Agile", "Project Management", "QA Principles", "System Design"],
+      skills: ["Agile", "Project Management", "QA Principles", "System Design", "UI/UX"],
+      color: "from-pink-500 to-rose-500",
     },
     {
-      icon: Cloud,
+      icon: Award,
       title: "Certifications",
       skills: ["IBM Skill Build: AI/ML", "HP Life: Data Science", "Agile Management"],
+      color: "from-indigo-500 to-purple-500",
     },
   ];
 
@@ -70,24 +76,29 @@ const Skills = () => {
                   initial={{ opacity: 0, y: 50 }}
                   animate={isInView ? { opacity: 1, y: 0 } : {}}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
-                  className="glass-card p-8 rounded-2xl hover-glow group cursor-pointer"
+                  className="glass-card-strong p-8 rounded-2xl hover-glow hover-lift group cursor-pointer relative overflow-hidden"
                 >
-                  <div className="mb-6">
-                    <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                      <Icon className="w-8 h-8 text-primary-foreground" />
-                    </div>
-                    <h3 className="text-2xl font-bold mb-4">{category.title}</h3>
-                  </div>
+                  {/* Gradient overlay on hover */}
+                  <div className={`absolute inset-0 bg-gradient-to-br ${category.color} opacity-0 group-hover:opacity-10 transition-opacity duration-300`} />
 
-                  <div className="flex flex-wrap gap-2">
-                    {category.skills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="px-3 py-1 bg-secondary text-secondary-foreground rounded-full text-sm hover:bg-primary hover:text-primary-foreground transition-colors"
-                      >
-                        {skill}
-                      </span>
-                    ))}
+                  <div className="relative z-10">
+                    <div className="mb-6">
+                      <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${category.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg`}>
+                        <Icon className="w-8 h-8 text-white" />
+                      </div>
+                      <h3 className="text-2xl font-bold mb-4">{category.title}</h3>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {category.skills.map((skill) => (
+                        <span
+                          key={skill}
+                          className="px-3 py-1 bg-secondary text-secondary-foreground rounded-full text-sm hover:bg-primary hover:text-primary-foreground transition-all duration-300 hover:scale-105"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </motion.div>
               );

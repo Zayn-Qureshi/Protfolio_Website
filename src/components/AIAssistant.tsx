@@ -44,12 +44,12 @@ He builds intelligent, real-time systems integrating deep learning, computer vis
   };
 
   const projects = {
-    "school management system": `A modular web app built with HTML, CSS, and JavaScript, featuring role-based dashboards and simple authentication using demo credentials.`,
-    "techblog": `A sleek, responsive blogging platform built with TypeScript and Tailwind CSS, deployed on Netlify.`,
-    "newsdigest": `An AI Article Summarizer using a fine-tuned T5 model and Flask backend, deployed on Hugging Face Spaces.`,
-    "ai writing assistant": `An AI-powered app that checks grammar and analyzes tone in real time.`,
-    "retail recommendation system": `A Flask ML app providing personalized product recommendations using KNN and rule-based filtering.`,
-    "echoes of lost words": `A vintage-themed React + TypeScript archive exploring forgotten authors.`,
+    "wanderland ai": `A modern voice interface for tourists using Gemini 2.5 Flash Native Audio for ultra-low latency, natural conversation.`,
+    "zen assistant": `An AI-powered knowledge assistant using RAG Pipeline to answer questions about uploaded documents.`,
+    "techblog": `A sleek, responsive blogging platform built with TypeScript and Tailwind CSS, showcasing modern UI/UX.`,
+    "newsdigest": `An AI Article Summarizer using a fine-tuned T5 model and Flask to provide instant news insights.`,
+    "leaf wise": `A modern AI-powered plant identification app using Google Gemini to identify plants and provide detailed care guides.`,
+    "ai writing assistant": `An AI-powered app that checks grammar and analyzes tone in real time using LanguageTool and HuggingFace.`,
   };
 
   const experience = `Zain completed internships at:
@@ -186,11 +186,10 @@ Foundation in Computer Science & Mathematics.`;
             {messages.map((msg, i) => (
               <div key={i}>
                 <div
-                  className={`p-2 rounded-xl whitespace-pre-line ${
-                    msg.sender === "user"
-                      ? "bg-blue-600 text-white self-end text-right"
-                      : "bg-gray-100 text-gray-800 self-start"
-                  }`}
+                  className={`p-2 rounded-xl whitespace-pre-line ${msg.sender === "user"
+                    ? "bg-blue-600 text-white self-end text-right"
+                    : "bg-gray-100 text-gray-800 self-start"
+                    }`}
                 >
                   {msg.text}
                 </div>
