@@ -8,6 +8,7 @@ import techblogImg from "@/assets/projects/techblog.png";
 import newsdigestImg from "@/assets/projects/newsdigest.png";
 import leafWiseImg from "@/assets/leaf-wise.png";
 import aiWritingImg from "@/assets/projects/ai-writing-assistant.png";
+import dockerIcon from "@/assets/docker-icon.png";
 
 const Projects = () => {
   const ref = useRef(null);
@@ -27,7 +28,7 @@ const Projects = () => {
       featured: true,
     },
     {
-      title: "🧘‍♂️ ZEN Personal AI Knowledge Assistant",
+      title: "ZEN Personal AI Knowledge Assistant",
       description:
         "ZEN Assistant is an AI-powered understanding tool that allows users to upload documents and ask natural-language questions about them. Built with Vite + React + TypeScript, optimized for speed, and designed for simplicity using RAG Pipeline for intelligent document analysis.",
       tech: ["React", "TypeScript", "RAG Pipeline", "Vite", "AI/ML"],
@@ -36,6 +37,7 @@ const Projects = () => {
       icon: null,
       Github: "https://github.com/Zayn-Qureshi/Zen-Assistant",
       Demo: "https://zen-assistant.vercel.app/",
+      Docker: "https://hub.docker.com/repository/docker/zain1222/zen-assistant/general",
       featured: true,
     },
     {
@@ -60,6 +62,7 @@ const Projects = () => {
       icon: null,
       Github: "https://github.com/Zayn-Qureshi/Newspaper_Summrization-fine-tuned-T5",
       Demo: "https://huggingface.co/spaces/Zain78877/news-summarization-demo",
+      Docker: "https://hub.docker.com/repository/docker/zain1222/newspaper-summarizer/general",
       featured: false,
     },
     {
@@ -212,6 +215,28 @@ const Projects = () => {
                         Demo
                       </a>
                     </Button>
+
+                    {/* Docker Button */}
+                    {/* @ts-ignore */}
+                    {project.Docker && (
+                      <Button
+                        asChild
+                        variant="outline"
+                        size="sm"
+                        className="glass-card hover-glow"
+                      >
+                        <a
+                          // @ts-ignore
+                          href={project.Docker}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center"
+                        >
+                          <img src={dockerIcon} alt="Docker" className="w-4 h-4 mr-2" />
+                          Docker Image
+                        </a>
+                      </Button>
+                    )}
                   </div>
                 </div>
               </motion.div>

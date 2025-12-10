@@ -1,24 +1,10 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Github, Linkedin, Mail, ChevronDown } from "lucide-react";
 import heroBg from "@/assets/hero-bg-new.png";
 import profileImg1 from "@/assets/profile-1.jpg";
-import profileImg2 from "@/assets/profile-2.png";
-import profileImg3 from "@/assets/profile-3.png";
-import profileImg4 from "@/assets/profile-4.png";
-import profileImg5 from "@/assets/profile-5.jpg";
 
 const Hero = () => {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const images = [profileImg1, profileImg2, profileImg3, profileImg4, profileImg5];
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentImageIndex((prev) => (prev + 1) % images.length);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [images.length]);
 
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -173,36 +159,19 @@ const Hero = () => {
                 {/* Glowing background effect */}
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/30 to-primary-glow/30 rounded-3xl blur-3xl" />
 
-                {/* Profile image slideshow */}
-                <AnimatePresence mode="wait">
-                  <motion.img
-                    key={currentImageIndex}
-                    src={images[currentImageIndex]}
-                    alt="Muhammad Zain"
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.5 }}
-                    className="absolute inset-0 w-full h-full object-cover rounded-3xl border-4 border-primary/50 shadow-2xl hover-glow"
-                  />
-                </AnimatePresence>
+                {/* Profile image */}
+                <motion.img
+                  src={profileImg1}
+                  alt="Muhammad Zain"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.5 }}
+                  className="absolute inset-0 w-full h-full object-cover rounded-3xl border-4 border-primary/50 shadow-2xl hover-glow"
+                />
 
                 {/* Decorative corner accents */}
                 <div className="absolute -top-4 -left-4 w-20 h-20 border-t-4 border-l-4 border-primary rounded-tl-3xl z-10" />
                 <div className="absolute -bottom-4 -right-4 w-20 h-20 border-b-4 border-r-4 border-primary rounded-br-3xl z-10" />
-
-                {/* Navigation Dots */}
-                <div className="absolute -bottom-12 left-0 right-0 flex justify-center gap-2">
-                  {images.map((_, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setCurrentImageIndex(index)}
-                      className={`w-3 h-3 rounded-full transition-all duration-300 ${index === currentImageIndex ? "bg-primary w-6" : "bg-primary/30 hover:bg-primary/50"
-                        }`}
-                      aria-label={`Go to slide ${index + 1}`}
-                    />
-                  ))}
-                </div>
               </div>
             </motion.div>
           </div>
