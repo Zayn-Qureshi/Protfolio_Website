@@ -34,7 +34,7 @@ const Experience = () => {
       title: "Bachelor of Computer Science",
       organization: "National University of Modern Languages (NUML)",
       location: "Rawalpindi",
-      date: "2021 — 2025 (Expected)",
+      date: "2021 — 2025 ",
       description:
         "Specializing in AI/ML Development, Python Programming, and Data Science with focus on real-world applications.",
     },
