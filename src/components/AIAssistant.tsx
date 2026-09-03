@@ -36,7 +36,7 @@ He builds intelligent, real-time systems integrating deep learning, computer vis
 
   const skills = {
     programming: ["Python", "Java", "C++", "C#", "JavaScript", "HTML/CSS", "SQL"],
-    ai: ["Deep Learning", "YOLO", "OpenCV", "T5 Models", "Model Training", "Hugging Face"],
+    ai: ["Deep Learning", "YOLO", "OpenCV", "T5 Models", "Model Training", "Hugging Face", "RAG", "Pinecone", "Gemini API"],
     web: ["Full-Stack Development", "REST APIs", "MySQL", "HTML5/CSS3"],
     tools: ["PyCharm", "Visual Studio", "Git/GitHub", "VS Code", "Hugging Face"],
     methods: ["Agile", "Project Management", "QA Principles", "System Design"],
@@ -50,6 +50,7 @@ He builds intelligent, real-time systems integrating deep learning, computer vis
     "newsdigest": `An AI Article Summarizer using a fine-tuned T5 model and Flask to provide instant news insights.`,
     "leaf wise": `A modern AI-powered plant identification app using Google Gemini to identify plants and provide detailed care guides.`,
     "ai writing assistant": `An AI-powered app that checks grammar and analyzes tone in real time using LanguageTool and HuggingFace.`,
+    "rag assistant": `A production-oriented RAG pipeline using Gemini for embeddings/generation and Pinecone for vector storage. Features hybrid search (vector + BM25), cross-encoder re-ranking, semantic caching, auth, rate limiting, and Docker support.`,
   };
 
   const experience = `Zain completed internships at:
@@ -77,8 +78,8 @@ Foundation in Computer Science & Mathematics.`;
   // --- Fuzzy matching functions ---
   function similarity(s1: string, s2: string): number {
     if (!s1 || !s2) return 0;
-    let longer = s1.length > s2.length ? s1 : s2;
-    let shorter = s1.length > s2.length ? s2 : s1;
+    const longer = s1.length > s2.length ? s1 : s2;
+    const shorter = s1.length > s2.length ? s2 : s1;
     const longerLength = longer.length;
     if (longerLength === 0) return 1.0;
     return (longerLength - editDistance(longer, shorter)) / longerLength;
