@@ -1,5 +1,13 @@
-import React, { useState, KeyboardEvent, useRef, useEffect } from "react";
-import { Bot } from "lucide-react"; // Modern AI icon
+import { useState, KeyboardEvent, useRef, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { MessageSquare, X, Send, ArrowUpRight } from "lucide-react";
+import {
+  PROFILE,
+  FLAGSHIP_PROJECTS,
+  EXPERIENCE,
+  CERTIFICATIONS,
+  SKILL_GROUPS,
+} from "@/data/portfolio";
 
 interface Message {
   sender: "user" | "assistant";
@@ -7,158 +15,86 @@ interface Message {
   action?: { label: string; link: string } | null;
 }
 
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+
 export default function AIAssistant() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
       sender: "assistant",
-      text: "Hi there 👋! I'm Zain’s AI Assistant. Ask me about his projects, skills, education, or even schedule a meeting!",
+      text: "Hello! Ask about Muhammad Zain's projects (PowerBI-Bridge, RAG Assistant), experience at TMC & IOAT, Microsoft PL-300 / Google PM certifications, or schedule a call.",
     },
   ]);
   const [input, setInput] = useState("");
-
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to latest message
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
   useEffect(() => {
-    scrollToBottom();
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // --- Meeting Link ---
   const meetingLink = "https://calendly.com/zaynqureshi4200/new-meeting";
 
-  const about = `Zain is a highly motivated Computer Science graduate (2025) specializing in Python, AI/ML, and Web Development. 
-He builds intelligent, real-time systems integrating deep learning, computer vision, and full-stack engineering.`;
-
-  const skills = {
-    programming: ["Python", "Java", "C++", "C#", "JavaScript", "HTML/CSS", "SQL"],
-    ai: ["Deep Learning", "YOLO", "OpenCV", "T5 Models", "Model Training", "Hugging Face", "RAG", "Pinecone", "Gemini API"],
-    web: ["Full-Stack Development", "REST APIs", "MySQL", "HTML5/CSS3"],
-    tools: ["PyCharm", "Visual Studio", "Git/GitHub", "VS Code", "Hugging Face"],
-    methods: ["Agile", "Project Management", "QA Principles", "System Design"],
-    certifications: ["IBM Skill Build: AI/ML", "HP Life: Data Science", "Agile Management"],
-  };
-
-  const projects = {
-    "wanderland ai": `A modern voice interface for tourists using Gemini 2.5 Flash Native Audio for ultra-low latency, natural conversation.`,
-    "zen assistant": `An AI-powered knowledge assistant using RAG Pipeline to answer questions about uploaded documents.`,
-    "techblog": `A sleek, responsive blogging platform built with TypeScript and Tailwind CSS, showcasing modern UI/UX.`,
-    "newsdigest": `An AI Article Summarizer using a fine-tuned T5 model and Flask to provide instant news insights.`,
-    "leaf wise": `A modern AI-powered plant identification app using Google Gemini to identify plants and provide detailed care guides.`,
-    "ai writing assistant": `An AI-powered app that checks grammar and analyzes tone in real time using LanguageTool and HuggingFace.`,
-    "rag assistant": `A production-oriented RAG pipeline using Gemini for embeddings/generation and Pinecone for vector storage. Features hybrid search (vector + BM25), cross-encoder re-ranking, semantic caching, auth, rate limiting, and Docker support.`,
-  };
-
-  const experience = `Zain completed internships at:
-• ISPR (2024) — Contributed to team objectives and improved technical collaboration.
-• SCO (2023) — Applied Computer Science principles in professional environments.`;
-
-  const education = `🎓 Bachelor of Computer Science — NUML Rawalpindi (2021–2025)
-Focus: AI/ML, Python, Data Science.
-🎓 ICS — FG Sir Syed College (2018–2020)
-Foundation in Computer Science & Mathematics.`;
-
-  // --- Keywords for fuzzy matching ---
-  const keywords = {
-    projects: ["project", "projects", "work", "portfolio", "proj"],
-    skills: ["skill", "skills", "abilities", "expertise", "skillz"],
-    experience: ["experience", "internship", "work history", "exp"],
-    education: ["education", "study", "college", "university", "edu"],
-    contact: ["contact", "email", "phone", "number", "address", "location", "contct", "linkedin", "github"],
-    meeting: ["meeting", "schedule", "book", "call", "meetng", "meet", "shedule"],
-    about: ["about", "who", "info"],
-    greeting: ["hello", "hi", "hey"],
-    smallTalk: ["how are you", "what's up", "how's it going"]
-  };
-
-  // --- Fuzzy matching functions ---
-  function similarity(s1: string, s2: string): number {
-    if (!s1 || !s2) return 0;
-    const longer = s1.length > s2.length ? s1 : s2;
-    const shorter = s1.length > s2.length ? s2 : s1;
-    const longerLength = longer.length;
-    if (longerLength === 0) return 1.0;
-    return (longerLength - editDistance(longer, shorter)) / longerLength;
-  }
-
-  function editDistance(s1: string, s2: string): number {
-    s1 = s1.toLowerCase();
-    s2 = s2.toLowerCase();
-    const costs = new Array(s2.length + 1).fill(0);
-    for (let i = 0; i <= s1.length; i++) {
-      let lastValue = i;
-      for (let j = 0; j <= s2.length; j++) {
-        if (i === 0) costs[j] = j;
-        else if (j > 0) {
-          let newValue = costs[j - 1];
-          if (s1[i - 1] !== s2[j - 1])
-            newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
-          costs[j - 1] = lastValue;
-          lastValue = newValue;
-        }
-      }
-      if (i > 0) costs[s2.length] = lastValue;
-    }
-    return costs[s2.length];
-  }
-
-  function matchesKeyword(input: string, list: string[], threshold = 0.6): boolean {
-    return list.some(k => similarity(input, k) >= threshold);
-  }
-
-  // --- Main reply function ---
   const getReply = (text: string): Message => {
-    const msg = text.toLowerCase().replace(/[?.!]/g, "").trim();
+    const msg = text.toLowerCase().trim();
 
-    if (matchesKeyword(msg, keywords.greeting)) return { sender: "assistant", text: "Hello 👋! How can I help you today?" };
-    if (matchesKeyword(msg, keywords.smallTalk)) return { sender: "assistant", text: "I’m just a bot 🤖, but ready to help you!" };
+    if (/^(hi|hello|hey)\b/.test(msg)) {
+      return { sender: "assistant", text: "Hello! What would you like to know about Zain's work?" };
+    }
 
-    if (matchesKeyword(msg, keywords.projects)) {
+    if (/(project|powerbi|rag|mcp|demo)/.test(msg)) {
+      const list = FLAGSHIP_PROJECTS.map((p) => `• ${p.title}: ${p.description}`).join("\n\n");
       return {
         sender: "assistant",
-        text: `Here are some of Zain’s featured projects:\n\n${Object.entries(projects).map(([name, desc]) => `• ${name.toUpperCase()}: ${desc}`).join("\n\n")}`,
+        text: `Flagship projects with interactive walkthroughs above:\n\n${list}`,
       };
     }
 
-    if (matchesKeyword(msg, keywords.skills)) {
+    if (/(cert|pl-300|google|ibm|hp)/.test(msg)) {
       return {
         sender: "assistant",
-        text: `Zain’s technical skills:\nProgramming: ${skills.programming.join(", ")}\nAI/ML: ${skills.ai.join(", ")}\nWeb: ${skills.web.join(", ")}\nTools: ${skills.tools.join(", ")}\nCertifications: ${skills.certifications.join(", ")}`,
+        text: CERTIFICATIONS.map((c) => `• ${c.title} (${c.issuer})`).join("\n"),
       };
     }
 
-    if (matchesKeyword(msg, keywords.experience)) return { sender: "assistant", text: experience };
-    if (matchesKeyword(msg, keywords.education)) return { sender: "assistant", text: education };
-    if (matchesKeyword(msg, keywords.contact)) {
-      if (msg.includes("email")) return { sender: "assistant", text: "Email: zaynqureshi4200@gmail.com" };
-      if (msg.includes("phone") || msg.includes("number")) return { sender: "assistant", text: "+92 334 5160523" };
-      if (msg.includes("address") || msg.includes("location")) return { sender: "assistant", text: "Zain is based in Adyla Road, Rawalpindi, Pakistan 🇵🇰" };
-      if (msg.includes("linkedin")) return { sender: "assistant", text: "LinkedIn: https://www.linkedin.com/in/muhammad-zain-b0952a238" };
-      if (msg.includes("github")) return { sender: "assistant", text: "GitHub: https://github.com/Zayn-Qureshi" };
+    if (/(skill|stack|sap|abap|fiori|python|power bi)/.test(msg)) {
+      return {
+        sender: "assistant",
+        text: SKILL_GROUPS.map((g) => `${g.domain}: ${g.items.join(", ")}`).join("\n\n"),
+      };
     }
 
-    if (matchesKeyword(msg, keywords.meeting)) return {
-      sender: "assistant",
-      text: "You can schedule a meeting with Zain using the button below 👇",
-      action: { label: "📅 Set a Meeting with Zain", link: meetingLink },
-    };
+    if (/(experience|work|tmc|ioat|ispr|sco|education|numl)/.test(msg)) {
+      return {
+        sender: "assistant",
+        text: EXPERIENCE.map((e) => `• ${e.organization} — ${e.role} (${e.period})`).join("\n"),
+      };
+    }
 
-    if (matchesKeyword(msg, keywords.about)) return { sender: "assistant", text: about };
+    if (/(meet|schedule|call|book)/.test(msg)) {
+      return {
+        sender: "assistant",
+        text: "You can schedule a meeting directly on Calendly:",
+        action: { label: "Schedule a Meeting", link: meetingLink },
+      };
+    }
+
+    if (/(contact|email|phone|linkedin|github|cv|resume)/.test(msg)) {
+      return {
+        sender: "assistant",
+        text: `Email: ${PROFILE.email}\nPhone: ${PROFILE.phone}\nLocation: ${PROFILE.location}`,
+        action: { label: "Open Resume (PDF)", link: PROFILE.cvUrl },
+      };
+    }
 
     return {
       sender: "assistant",
-      text: "I’m Zain’s AI Assistant 🤖. You can ask me about projects, skills, experience, education, contact info, or schedule a meeting.",
+      text: "Try asking about projects, SAP/Power BI/AI skills, work experience, certifications, or contact details.",
     };
   };
 
-  // --- Send message ---
   const sendMessage = (): void => {
     if (!input.trim()) return;
-    const userMsg: Message = { sender: "user", text: input };
+    const userMsg: Message = { sender: "user", text: input.trim() };
     const reply = getReply(input);
     setMessages((prev) => [...prev, userMsg, reply]);
     setInput("");
@@ -170,68 +106,96 @@ Foundation in Computer Science & Mathematics.`;
 
   return (
     <>
-      {/* Floating AI Assistant Button */}
-      <button
-        onClick={() => setOpen(!open)}
-        className="fixed bottom-5 right-5 w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-full flex items-center justify-center shadow-lg hover:scale-110 hover:shadow-2xl transition-transform duration-300 z-50 animate-bounce-slow"
-      >
-        <Bot className="w-7 h-7" />
-      </button>
+      {/* Origin-aware Chat Popover */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 6 }}
+            transition={{ duration: 0.2, ease: EASE_OUT }}
+            style={{ transformOrigin: "bottom right" }}
+            className="fixed bottom-20 right-5 z-40 flex w-80 sm:w-96 flex-col overflow-hidden rounded-xl border border-hairline bg-alabaster shadow-[0_24px_48px_-16px_rgba(21,20,18,0.22)]"
+          >
+            <div className="flex items-center justify-between border-b border-hairline bg-espresso px-4 py-3 text-alabaster">
+              <div>
+                <div className="text-sm font-semibold">Portfolio Assistant</div>
+                <div className="text-[11px] text-alabaster/65">Ask about projects, SAP, BI &amp; CV</div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close assistant"
+                className="rounded-md p-1 text-alabaster/70 hover:bg-white/10 hover:text-alabaster cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
 
-      {/* Chat Window */}
-      {open && (
-        <div className="fixed bottom-20 right-5 w-80 bg-white border border-gray-200 rounded-xl shadow-2xl flex flex-col overflow-hidden z-50">
-          <div className="bg-blue-600 text-white text-center py-2 font-semibold">Zain’s AI Assistant</div>
-
-          <div className="flex-1 overflow-y-auto p-3 space-y-3 text-sm max-h-96">
-            {messages.map((msg, i) => (
-              <div key={i}>
+            <div className="flex-1 space-y-3 overflow-y-auto p-4 text-xs sm:text-sm max-h-80">
+              {messages.map((msg, i) => (
                 <div
-                  className={`p-2 rounded-xl whitespace-pre-line ${msg.sender === "user"
-                    ? "bg-blue-600 text-white self-end text-right"
-                    : "bg-gray-100 text-gray-800 self-start"
-                    }`}
+                  key={i}
+                  className={`flex flex-col ${msg.sender === "user" ? "items-end" : "items-start"}`}
                 >
-                  {msg.text}
-                </div>
-                {msg.action && (
-                  <div className="mt-2 text-center">
+                  <div
+                    className={`max-w-[85%] whitespace-pre-line rounded-xl px-3.5 py-2.5 leading-relaxed ${
+                      msg.sender === "user"
+                        ? "bg-inknavy text-alabaster"
+                        : "border border-hairline bg-stonewarm text-espresso"
+                    }`}
+                  >
+                    {msg.text}
+                  </div>
+                  {msg.action && (
                     <a
                       href={msg.action.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-block bg-blue-600 text-white px-3 py-1 rounded-lg hover:bg-blue-700 transition text-sm"
+                      className="mt-2 inline-flex items-center gap-1 rounded-lg bg-inknavy px-3 py-1.5 text-xs font-semibold text-alabaster hover:bg-inknavy/90 transition-colors"
                     >
                       {msg.action.label}
+                      <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
-                  </div>
-                )}
-              </div>
-            ))}
-            <div ref={messagesEndRef} />
-          </div>
+                  )}
+                </div>
+              ))}
+              <div ref={messagesEndRef} />
+            </div>
 
-          {/* Input */}
-          <div className="flex items-center border-t border-gray-200 p-2">
-            <input
-              autoFocus
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Ask me anything..."
-              className="flex-1 border border-gray-300 rounded-lg px-2 py-1 focus:outline-none focus:ring focus:ring-blue-300 placeholder-gray-500 text-gray-900"
-            />
-            <button
-              onClick={sendMessage}
-              className="ml-2 bg-blue-600 text-white px-3 py-1 rounded-lg hover:bg-blue-700 transition"
-            >
-              Send
-            </button>
-          </div>
-        </div>
-      )}
+            <div className="flex items-center gap-2 border-t border-hairline bg-stonewarm/50 p-2.5">
+              <input
+                autoFocus
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Ask about TMC, PL-300, PowerBI-Bridge..."
+                className="flex-1 rounded-lg border border-hairline bg-alabaster px-3 py-2 text-xs text-espresso placeholder:text-[#8A867E] focus:outline-none focus:border-inknavy"
+              />
+              <button
+                type="button"
+                onClick={sendMessage}
+                aria-label="Send question"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-inknavy text-alabaster hover:bg-inknavy/90 active:scale-[0.96] transition-transform cursor-pointer"
+              >
+                <Send className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Subtle Bottom-Right Toggle */}
+      <motion.button
+        type="button"
+        whileTap={{ scale: 0.95 }}
+        onClick={() => setOpen((prev) => !prev)}
+        aria-label={open ? "Close portfolio assistant" : "Open portfolio assistant"}
+        className="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-hairline bg-espresso text-alabaster shadow-lg transition-colors hover:bg-inknavy cursor-pointer"
+      >
+        {open ? <X className="h-5 w-5" /> : <MessageSquare className="h-5 w-5" />}
+      </motion.button>
     </>
   );
 }
-

@@ -1,269 +1,405 @@
-import { useState } from "react";
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
-import { Button } from "@/components/ui/button";
+import { useState, useCallback, useRef, ReactNode } from "react";
 import {
-  ExternalLink,
-  Github,
-  Sparkles,
-} from "lucide-react";
-import dockerIcon from "@/assets/docker-icon.png";
-import wanderlandImg from "@/assets/projects/wanderland-ai.png";
-import zenImg from "@/assets/projects/zen-assistant.png";
-import techBlogImg from "@/assets/projects/techblog.png";
-import newsDigestImg from "@/assets/projects/newsdigest.png";
-import aiWritingImg from "@/assets/projects/ai-writing-assistant.png";
-import leafWiseImg from "@/assets/leaf-wise.png";
+  motion,
+  AnimatePresence,
+  useScroll,
+  useTransform,
+  useSpring,
+  useReducedMotion,
+} from "framer-motion";
+import { ArrowUpRight, Github, Layers } from "lucide-react";
+import {
+  FLAGSHIP_PROJECTS,
+  ARCHIVE_PROJECTS,
+  FlagshipVideoProject,
+} from "@/data/portfolio";
+import { InteractiveVideoPlayer } from "./InteractiveVideoPlayer";
+import { CinemaModal } from "./CinemaModal";
+import { MaskedLine, ScrollReveal, HairlineRule, EASE_EMIL } from "./MotionPrimitives";
 
-const Projects = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-80px" });
-  const [filter, setFilter] = useState<"all" | "featured" | "ai" | "web">("all");
+const FILTER_TABS = [
+  { id: "all", label: "All Works" },
+  { id: "ai", label: "AI & MCP" },
+  { id: "data", label: "Data & BI" },
+  { id: "web", label: "Web & NLP" },
+] as const;
 
-  const projects = [
-    {
-      title: "Wanderland AI — Voice Tourist Guide",
-      category: "ai",
-      description:
-        "Real-time bidirectional voice assistant powered by Gemini 2.5 Flash Native Audio via WebSockets for ultra-low latency, emotionally expressive audio guidance and itinerary planning.",
-      tech: ["React 18", "Tailwind CSS", "Vite", "Gemini 2.5 API", "WebSocket Audio"],
-      image: wanderlandImg,
-      Github: "https://github.com/Zayn-Qureshi/Wanderlandt-Voice-Agent",
-      Demo: "https://wanderlandt-voice-agent.vercel.app/",
-      featured: true,
-      tag: "Gemini 2.5 Audio",
-    },
-    {
-      title: "ZEN — AI Knowledge Assistant",
-      category: "ai",
-      description:
-        "AI-powered multi-document intelligence engine. Allows users to upload dense PDF documentation and perform natural-language querying via an optimized local RAG pipeline.",
-      tech: ["React", "TypeScript", "RAG Pipeline", "Vite", "Vector Store"],
-      image: zenImg,
-      Github: "https://github.com/Zayn-Qureshi/Zen-Assistant",
-      Demo: "https://zen-assistant.vercel.app/",
-      Docker: "https://hub.docker.com/repository/docker/zain1222/zen-assistant/general",
-      featured: true,
-      tag: "RAG & Vector DB",
-    },
-    {
-      title: "LeafWise — AI Plant Identifier",
-      category: "ai",
-      description:
-        "Computer vision plant disease and species identification mobile-first application powered by Google Genkit and Gemini Multimodal AI with personalized plant diary.",
-      tech: ["Next.js 15", "TypeScript", "Google Genkit", "Gemini Multimodal"],
-      image: leafWiseImg,
-      Github: "https://github.com/Zayn-Qureshi/Leaf_Wise",
-      Demo: "https://leaf-wise-seven.vercel.app/",
-      featured: true,
-      tag: "Vision AI",
-    },
-    {
-      title: "NewsDigest — AI Article Summarizer",
-      category: "ai",
-      description:
-        "Lightweight fine-tuned T5 neural summarization web application powered by HuggingFace Transformers, Flask backend, and instant key insight extraction.",
-      tech: ["Python", "Fine-Tuned T5", "HuggingFace", "Flask", "NLP"],
-      image: newsDigestImg,
-      Github: "https://github.com/Zayn-Qureshi/Newspaper_Summrization-fine-tuned-T5",
-      Demo: "https://huggingface.co/spaces/Zain78877/news-summarization-demo",
-      Docker: "https://hub.docker.com/repository/docker/zain1222/newspaper-summarizer/general",
-      featured: false,
-      tag: "Fine-Tuned T5",
-    },
-    {
-      title: "TechBlog",
-      category: "web",
-      description:
-        "Sleek developer publishing platform built with TypeScript and Tailwind CSS. Implements modular component architecture, fast build times via Vite, and optimized SEO performance.",
-      tech: ["TypeScript", "Tailwind CSS", "Vite", "Responsive UX"],
-      image: techBlogImg,
-      Github: "https://github.com/Zayn-Qureshi/TechBlog",
-      Demo: "https://techblog-by-zain.netlify.app/",
-      featured: false,
-      tag: "Full-Stack Web",
-    },
-    {
-      title: "AI Writing Assistant",
-      category: "web",
-      description:
-        "Real-time grammar analysis, linguistic tone enhancement, and syntax corrections powered by LanguageTool API and HuggingFace NLP endpoints.",
-      tech: ["TypeScript", "LanguageTool API", "HuggingFace", "Vite"],
-      image: aiWritingImg,
-      Github: "https://github.com/Zayn-Qureshi/AIToneGrammar",
-      Demo: "https://aitonegrammar-production.up.railway.app/",
-      featured: false,
-      tag: "Real-Time NLP",
-    },
-    {
-      title: "RAG Assistant — Full-Stack",
-      category: "ai",
-      description:
-        "Production-oriented RAG pipeline using Google Gemini embeddings & LLM, Pinecone vector database with hybrid search (BM25 + vector), cross-encoder re-ranking, prompt guardrails, and FastAPI backend.",
-      tech: ["Python", "FastAPI", "Gemini LLM", "Pinecone", "Hybrid Search", "Docker"],
-      image: zenImg,
-      Github: "https://github.com/Zayn-Qureshi/RAG-Assistant-Full-Stack",
-      Demo: "https://github.com/Zayn-Qureshi/RAG-Assistant-Full-Stack",
-      Docker: "https://github.com/Zayn-Qureshi/RAG-Assistant-Full-Stack",
-      featured: true,
-      tag: "Sub-50ms Retrieval",
-    },
-  ];
+type FilterId = (typeof FILTER_TABS)[number]["id"];
 
-  const filteredProjects = projects.filter((p) => {
-    if (filter === "featured") return p.featured;
-    if (filter === "ai") return p.category === "ai";
-    if (filter === "web") return p.category === "web";
-    return true;
+const ParallaxVideoStage = ({ children }: { children: ReactNode }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "center center"],
   });
 
+  const rawScale = useTransform(scrollYProgress, [0, 1], [0.955, 1]);
+  const rawY = useTransform(scrollYProgress, [0, 1], [28, 0]);
+  const scale = useSpring(rawScale, { stiffness: 180, damping: 28 });
+  const y = useSpring(rawY, { stiffness: 180, damping: 28 });
+
   return (
-    <section id="projects" className="py-24 relative" ref={ref}>
-      <div className="container mx-auto px-4 sm:px-6 max-w-7xl">
-        {/* Section Header */}
-        <div className="text-center mb-12 space-y-3">
-          <motion.span
-            initial={{ opacity: 0, y: 10 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs font-bold font-inter tracking-wider uppercase"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            Selected Portfolio
-          </motion.span>
-          <h2 className="text-4xl sm:text-5xl font-extrabold font-outfit text-slate-900 tracking-tight">
-            Featured <span className="text-gradient">Engineering Projects</span>
-          </h2>
-          <p className="text-slate-500 font-inter text-base max-w-2xl mx-auto">
-            Explore production systems, real-time AI agents, and full-stack applications.
-          </p>
+    <motion.div
+      ref={ref}
+      style={prefersReduced ? undefined : { scale, y }}
+      className="will-change-transform"
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+const Projects = () => {
+  const [filter, setFilter] = useState<FilterId>("all");
+  const [cinemaState, setCinemaState] = useState<{
+    project: FlagshipVideoProject;
+    initialTime: number;
+    initialRate: number;
+  } | null>(null);
+
+  const [cinemaSyncBack, setCinemaSyncBack] = useState<{
+    id: string;
+    currentTime: number;
+    playbackRate: number;
+    muted: boolean;
+    wasPlaying: boolean;
+    nonce: number;
+  } | null>(null);
+
+  const handleOpenCinema = useCallback(
+    (payload: { id: string; currentTime: number; playbackRate: number }) => {
+      const found = FLAGSHIP_PROJECTS.find((p) => p.id === payload.id);
+      if (!found) return;
+      setCinemaState({
+        project: found,
+        initialTime: payload.currentTime,
+        initialRate: payload.playbackRate,
+      });
+    },
+    []
+  );
+
+  const handleCloseCinema = useCallback(
+    (syncBack: {
+      id: string;
+      currentTime: number;
+      playbackRate: number;
+      muted: boolean;
+      wasPlaying: boolean;
+    }) => {
+      setCinemaState(null);
+      setCinemaSyncBack({ ...syncBack, nonce: Date.now() });
+    },
+    []
+  );
+
+  const visibleArchive =
+    filter === "all"
+      ? ARCHIVE_PROJECTS
+      : ARCHIVE_PROJECTS.filter((p) => p.category === filter);
+
+  return (
+    <section id="work" className="border-b border-hairline bg-alabaster py-20 sm:py-28">
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
+        {/* Section Heading */}
+        <div className="flex flex-col gap-4 pb-8 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl tracking-[-0.025em] text-espresso">
+              <MaskedLine>Flagship Systems &amp; Architecture</MaskedLine>
+            </h2>
+          </div>
+          <ScrollReveal delay={0.1} y={14}>
+            <p className="max-w-md text-sm sm:text-base leading-relaxed text-[#5C5953]">
+              Interactive walkthroughs of production AI tooling, hybrid semantic retrieval, and Power BI automation.
+            </p>
+          </ScrollReveal>
         </div>
 
-        {/* Filter Controls */}
-        <div className="flex flex-wrap justify-center gap-2 mb-12">
-          {[
-            { id: "all", label: "All Works" },
-            { id: "featured", label: "⭐ Featured Highlights" },
-            { id: "ai", label: "AI & Machine Learning" },
-            { id: "web", label: "Full-Stack Web" },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setFilter(tab.id as any)}
-              className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold font-inter transition-all cursor-pointer ${
-                filter === tab.id
-                  ? "bg-blue-600 text-white shadow-[0_4px_14px_rgba(37,99,235,0.25)] scale-[1.02]"
-                  : "bg-white/80 border border-slate-200/80 text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        <HairlineRule />
 
-        {/* Projects Cards Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredProjects.map((project, idx) => {
+        {/* 7 / 5 Asymmetric Flagship Video Spreads */}
+        <div className="mt-14 space-y-20 lg:space-y-24">
+          {FLAGSHIP_PROJECTS.map((project, idx) => {
+            const isReversed = idx % 2 === 1;
             return (
-              <motion.div
-                key={project.title}
-                initial={{ opacity: 0, y: 30 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.5, delay: idx * 0.08 }}
-                className="rounded-3xl bg-white/95 border border-slate-200/90 shadow-[0_4px_24px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_20px_45px_-12px_rgba(15,23,42,0.12)] transition-all duration-300 flex flex-col justify-between overflow-hidden group hover:-translate-y-1.5"
+              <article
+                key={project.id}
+                className="grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-12"
               >
-                {/* Project Image Preview Banner */}
-                <div className="relative h-48 w-full bg-slate-100 overflow-hidden border-b border-slate-100">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500 ease-out"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-                  {/* Badges */}
-                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-10">
-                    <span className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-lg bg-slate-900/80 backdrop-blur-md text-white shadow-xs">
-                      {project.tag}
-                    </span>
-
-                    {project.featured && (
-                      <span className="px-2.5 py-1 rounded-full bg-blue-600/95 text-white text-[11px] font-bold shadow-md flex items-center gap-1">
-                        ⭐ Featured
-                      </span>
-                    )}
-                  </div>
+                {/* 7-col Scroll-Linked Real Playable Video Stage */}
+                <div className={`lg:col-span-7 ${isReversed ? "lg:order-2" : ""}`}>
+                  <ParallaxVideoStage>
+                    <InteractiveVideoPlayer
+                      id={project.id}
+                      src={project.videoSrc}
+                      poster={project.posterSrc}
+                      title={project.title}
+                      durationHint={project.durationHint}
+                      onOpenCinema={handleOpenCinema}
+                      cinemaSyncState={cinemaSyncBack}
+                    />
+                  </ParallaxVideoStage>
                 </div>
 
-                {/* Card Content Body */}
-                <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
-                  <div className="space-y-3">
-                    <h3 className="text-xl font-bold font-outfit text-slate-900 leading-snug group-hover:text-blue-600 transition-colors">
-                      {project.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-slate-600 font-inter leading-relaxed line-clamp-3">
+                {/* 5-col Editorial Breakdown */}
+                <ScrollReveal
+                  delay={0.08}
+                  className={`lg:col-span-5 space-y-5 ${isReversed ? "lg:order-1" : ""}`}
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs text-[#8A867E]">
+                    <span>{project.discipline}</span>
+                    <span className="font-mono tabular-nums">{project.year}</span>
+                  </div>
+
+                  <h3 className="font-serif text-3xl sm:text-4xl tracking-[-0.02em] text-espresso">
+                    {project.title}
+                  </h3>
+
+                  <p className="text-sm sm:text-base leading-relaxed text-[#5C5953]">
+                    {project.description}
+                  </p>
+
+                  <HairlineRule />
+
+                  <ul className="space-y-2.5">
+                    {project.highlights.map((item, bIdx) => (
+                      <motion.li
+                        key={item}
+                        initial={{ opacity: 0, x: -8 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true, amount: 0.4 }}
+                        transition={{ duration: 0.4, delay: 0.1 + bIdx * 0.06, ease: EASE_EMIL }}
+                        className="flex items-start gap-2.5 text-xs sm:text-sm leading-relaxed text-[#5C5953]"
+                      >
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-goldaccent" />
+                        <span>{item}</span>
+                      </motion.li>
+                    ))}
+                  </ul>
+
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {project.stack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-md border border-hairline bg-stonewarm px-2.5 py-1 font-mono text-[11px] text-espresso/80"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-5 pt-2">
+                    {project.github && (
+                      <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-inknavy editorial-link"
+                      >
+                        <Github className="h-4 w-4" />
+                        View Repository
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.97 }}
+                      onClick={() =>
+                        handleOpenCinema({
+                          id: project.id,
+                          currentTime: 0,
+                          playbackRate: 1,
+                        })
+                      }
+                      className="rounded-lg border border-hairline bg-white px-3 py-1.5 text-xs font-semibold text-espresso hover:border-espresso/30 hover:bg-stonewarm transition-colors cursor-pointer"
+                    >
+                      Watch in Cinema
+                    </motion.button>
+                  </div>
+                </ScrollReveal>
+              </article>
+            );
+          })}
+        </div>
+
+        {/* Curated Archive */}
+        <div className="mt-24 pt-14 border-t border-hairline">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <h3 className="font-serif text-3xl sm:text-4xl tracking-[-0.02em] text-espresso">
+              <MaskedLine>Curated Archive</MaskedLine>
+            </h3>
+
+            {/* Filter Pills with Emil layoutId */}
+            <div
+              role="tablist"
+              aria-label="Filter archive projects"
+              className="inline-flex flex-wrap gap-1 rounded-xl border border-hairline bg-stonewarm/70 p-1"
+            >
+              {FILTER_TABS.map((tab) => {
+                const isActive = filter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setFilter(tab.id)}
+                    className={`relative rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                      isActive ? "text-alabaster" : "text-[#5C5953] hover:text-espresso"
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="archive-filter"
+                        transition={{ type: "spring", stiffness: 450, damping: 36 }}
+                        className="absolute inset-0 rounded-lg bg-inknavy"
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <motion.div
+            layout
+            className="mt-9 grid gap-6 md:grid-cols-2 xl:grid-cols-3"
+          >
+            <AnimatePresence mode="popLayout">
+              {visibleArchive.map((project, idx) => (
+                <motion.article
+                  key={project.id}
+                  layout
+                  initial={{ opacity: 0, y: 18, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{
+                    duration: 0.35,
+                    delay: Math.min(idx * 0.04, 0.2),
+                    ease: EASE_EMIL,
+                  }}
+                  className="group editorial-card-hover flex flex-col justify-between rounded-xl border border-hairline bg-stonewarm/50 p-5 hover:border-espresso/25 hover:bg-stonewarm/85"
+                >
+                  <div>
+                    {project.image ? (
+                      <div className="mb-5 aspect-[16/10] w-full overflow-hidden rounded-lg border border-hairline bg-stonewarm">
+                        <img
+                          src={project.image}
+                          alt={project.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover object-top transition-transform duration-300 ease-emil-out group-hover:scale-[1.04]"
+                        />
+                      </div>
+                    ) : (
+                      <div className="mb-5 flex aspect-[16/10] w-full flex-col justify-between rounded-lg border border-hairline bg-alabaster p-5">
+                        <div className="flex items-center justify-between text-xs text-[#8A867E]">
+                          <span className="font-mono">Collaborative Filtering</span>
+                          <Layers className="h-4 w-4 text-inknavy" />
+                        </div>
+                        <svg
+                          viewBox="0 0 360 96"
+                          className="w-full text-inknavy/80 transition-transform duration-300 ease-emil-out group-hover:scale-[1.02]"
+                          aria-hidden="true"
+                        >
+                          <rect x="8" y="28" width="84" height="40" rx="6" fill="#F2F0EB" stroke="#1D3557" strokeWidth="1.2" />
+                          <text x="50" y="52" textAnchor="middle" fontSize="10" fill="#151412">User Matrix</text>
+                          <line x1="92" y1="48" x2="136" y2="48" stroke="#B47B2B" strokeWidth="1.4" />
+                          <rect x="136" y="20" width="92" height="56" rx="6" fill="#1D3557" />
+                          <text x="182" y="45" textAnchor="middle" fontSize="10" fill="#FAF9F5">Cosine</text>
+                          <text x="182" y="59" textAnchor="middle" fontSize="10" fill="#FAF9F5">Similarity</text>
+                          <line x1="228" y1="48" x2="268" y2="48" stroke="#B47B2B" strokeWidth="1.4" />
+                          <rect x="268" y="28" width="84" height="40" rx="6" fill="#F2F0EB" stroke="#1D3557" strokeWidth="1.2" />
+                          <text x="310" y="52" textAnchor="middle" fontSize="10" fill="#151412">Top-N SKUs</text>
+                        </svg>
+                        <div className="text-[11px] font-mono text-[#5C5953]">
+                          Purchase-history affinity scoring
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <div className="text-xs text-[#8A867E]">{project.discipline}</div>
+                        <h4 className="mt-1 text-lg font-semibold tracking-tight text-espresso">
+                          {project.title}
+                        </h4>
+                      </div>
+                      <a
+                        href={project.liveDemo || project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Open ${project.title}`}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-hairline bg-alabaster text-espresso/75 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-inknavy"
+                      >
+                        <ArrowUpRight className="h-4 w-4" />
+                      </a>
+                    </div>
+
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#5C5953]">
                       {project.description}
                     </p>
                   </div>
 
-                  {/* Tech Tags */}
-                  <div className="space-y-4">
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
                     <div className="flex flex-wrap gap-1.5">
-                      {project.tech.map((tech) => (
+                      {project.stack.map((tech) => (
                         <span
                           key={tech}
-                          className="text-[11px] font-semibold font-inter px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/60"
+                          className="font-mono text-[11px] text-[#5C5953]"
                         >
                           {tech}
                         </span>
                       ))}
                     </div>
 
-                    {/* Action Links */}
-                    <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
-                      <Button
-                        asChild
-                        size="sm"
-                        className="rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold h-9 px-3.5 shadow-sm flex-1 cursor-pointer"
+                    <div className="flex items-center gap-3 text-xs font-medium">
+                      <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-espresso/75 hover:text-inknavy transition-colors"
                       >
-                        <a href={project.Demo} target="_blank" rel="noopener noreferrer">
-                          <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
-                          Live Demo
-                        </a>
-                      </Button>
-
-                      <Button
-                        asChild
-                        variant="outline"
-                        size="sm"
-                        className="rounded-xl border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold h-9 px-3 shadow-xs cursor-pointer"
-                      >
-                        <a href={project.Github} target="_blank" rel="noopener noreferrer" title="View Source Code">
-                          <Github className="w-3.5 h-3.5" />
-                        </a>
-                      </Button>
-
-                      {project.Docker && (
-                        <Button
-                          asChild
-                          variant="outline"
-                          size="sm"
-                          className="rounded-xl border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold h-9 px-3 shadow-xs cursor-pointer"
+                        GitHub
+                      </a>
+                      {project.liveDemo && (
+                        <a
+                          href={project.liveDemo}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-inknavy font-semibold editorial-link"
                         >
-                          <a href={project.Docker} target="_blank" rel="noopener noreferrer" title="View Docker Hub">
-                            <img src={dockerIcon} alt="Docker" className="w-3.5 h-3.5" />
-                          </a>
-                        </Button>
+                          Live
+                        </a>
+                      )}
+                      {project.docker && (
+                        <a
+                          href={project.docker}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-espresso/75 hover:text-inknavy transition-colors"
+                        >
+                          Docker
+                        </a>
                       )}
                     </div>
                   </div>
-                </div>
-              </motion.div>
-            );
-          })}
+                </motion.article>
+              ))}
+            </AnimatePresence>
+          </motion.div>
         </div>
       </div>
+
+      {/* Synced Cinema Lightbox */}
+      <CinemaModal
+        project={cinemaState?.project || null}
+        initialTime={cinemaState?.initialTime || 0}
+        initialRate={cinemaState?.initialRate || 1}
+        onClose={handleCloseCinema}
+      />
     </section>
   );
 };
